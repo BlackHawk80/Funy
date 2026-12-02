@@ -222,17 +222,13 @@ function metadataRating(value) {
 const _richMeta = new Map();
 const _richPending = new Map();
 const RICH_FIELDS = ['description', 'genres', 'runtime', 'cast', 'director', 'country', 'imdbRating', 'imdb_id', 'released', 'releaseInfo', 'year', 'language', 'background'];
-function hasRichMetadata(meta) {
-  return Boolean(meta && (
-    meta.description || (Array.isArray(meta.genres) && meta.genres.length) ||
-    meta.runtime || (Array.isArray(meta.cast) && meta.cast.length) ||
-    (Array.isArray(meta.director) && meta.director.length) || meta.country ||
-    meta.imdbRating || meta.released
-  ));
+function needsCinemeta(meta) {
+  return !meta || !meta.description || !Array.isArray(meta.genres) || !meta.genres.length ||
+    !meta.runtime || !meta.country || !meta.imdbRating;
 }
 async function cinemetaFallback(target, type) {
   const imdbId = target.imdb_id || target.imdbId;
-  if (!/^tt\\d+$/.test(String(imdbId || ''))) return null;
+  if (!/^tt\d+$/.test(String(imdbId || ''))) return null;
   const data = await getJson(`${CONFIG.cinemetaUrl}/meta/${type}/${imdbId}.json`, { timeout: 5000 });
   const m = data && data.meta;
   if (!m) return null;
@@ -247,7 +243,7 @@ async function cinemetaFallback(target, type) {
     imdb_id: m.imdb_id || imdbId,
     released: m.released,
     releaseInfo: m.releaseInfo,
-    year: m.year || (String(m.releaseInfo || '').match(/\\b\\d{4}\\b/) || [])[0],
+    year: m.year || (String(m.releaseInfo || '').match(/\b\d{4}\b/) || [])[0],
     language: m.language,
     background: m.background
   };
@@ -292,11 +288,11 @@ async function enrichCatalog(provider, type, items, budgetMs = 9000) {
       clearTimeout(timer);
       if (meta) apply(target, meta);
       // If provider detail is sparse, fill only missing fields from Cinemeta using the IMDb ID.
-      if (!hasRichMetadata(target) && (target.imdb_id || target.imdbId)) {
+      if (needsCinemeta(target) && (target.imdb_id || target.imdbId)) {
         const fallback = await cinemetaFallback(target, type).catch(() => null);
         if (fallback) apply(target, fallback, true);
       }
-      if (!hasRichMetadata(target)) incomplete = true;
+      if (needsCinemeta(target)) incomplete = true;
     }
   }
   await Promise.all(Array.from({ length: Math.min(4, items.length) }, worker));
