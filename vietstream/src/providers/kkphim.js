@@ -101,7 +101,7 @@ class KKphimProvider extends BaseProvider {
   async listCatalog(kind, extra = {}) {
     const page = Math.max(1, Math.floor((parseInt(extra.skip, 10) || 0) / 20) + 1);
     if (kind === 'viet-nam') {
-      const params = new URLSearchParams({ country: 'viet-nam', page: String(page), limit: '20', sort_field: 'year', sort_type: 'desc' });
+      const params = new URLSearchParams({ country: 'viet-nam', page: String(page), limit: '20', sort_field: 'modified.time', sort_type: 'desc' });
       if (extra.genre) params.set('category', GENRE_MAP[extra.genre] || extra.genre);
       if (extra.search) params.set('keyword', extra.search);
       const path = extra.search ? '/v1/api/tim-kiem' : '/v1/api/danh-sach/phim-le';
@@ -111,7 +111,7 @@ class KKphimProvider extends BaseProvider {
       ).map(item => this.normalizeItem(item, 'movie')).filter(item => item.type === 'movie').map(item => this.toMeta(item));
     }
     if (extra.search) {
-      const params = new URLSearchParams({ keyword: extra.search, page: String(page), limit: '20', sort_field: 'year', sort_type: 'desc' });
+      const params = new URLSearchParams({ keyword: extra.search, page: String(page), limit: '20', sort_field: 'modified.time', sort_type: 'desc' });
       if (extra.genre) params.set('category', GENRE_MAP[extra.genre] || extra.genre);
       const data = await this.catalogRequest(`${this.cfg.apiUrl}/v1/api/tim-kiem?${params}`);
       return data.data.items.map(i => this.toMeta(this.normalizeItem(i, CATALOG_ENDPOINTS[kind]?.type || 'movie')));
