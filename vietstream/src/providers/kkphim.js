@@ -124,13 +124,13 @@ class KKphimProvider extends BaseProvider {
       const slug = GENRE_MAP[extra.genre] || String(extra.genre).toLowerCase().replace(/\s+/g, '-');
       const ep = CATALOG_ENDPOINTS[kind] || CATALOG_ENDPOINTS['phim-le'];
       const data = await this.catalogRequest(
-        `${this.cfg.apiUrl}${ep.path}?category=${encodeURIComponent(slug)}&page=${page}&limit=20&sort_field=year&sort_type=desc`
+        `${this.cfg.apiUrl}${ep.path}?category=${encodeURIComponent(slug)}&page=${page}&limit=20&sort_field=modified.time&sort_type=desc`
       );
       items = (data && data.data && data.data.items) || [];
     } else {
       const ep = CATALOG_ENDPOINTS[kind];
       if (!ep) return [];
-      const data = await this.catalogRequest(`${this.cfg.apiUrl}${ep.path}?page=${page}&limit=20&sort_field=year&sort_type=desc`);
+      const data = await this.catalogRequest(`${this.cfg.apiUrl}${ep.path}?page=${page}&limit=20&sort_field=modified.time&sort_type=desc`);
       items = (data && data.data && data.data.items) || [];
     }
     return items.map((i) => this.toMeta(this.normalizeItem(i, CATALOG_ENDPOINTS[kind] ? CATALOG_ENDPOINTS[kind].type : 'movie')));
