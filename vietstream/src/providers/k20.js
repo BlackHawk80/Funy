@@ -84,7 +84,8 @@ class K20Provider extends BaseProvider {
     suffix = (parts.length ? '/' + parts.join('&') : '') + '.json';
 
     const data = await this.request(`${this.cfg.apiUrl}/catalog/${type}/${catalogId}${suffix}`);
-    return ((data && data.metas) || []).filter(meta => meta.id && !/^(nguonc|stp|clbpx):/.test(String(meta.id))).map((meta) => this.normalizeMeta(meta, type));
+    if (!data || !Array.isArray(data.metas)) throw new Error('K20_UPSTREAM_UNAVAILABLE');
+    return data.metas.filter(meta => meta && meta.id && !/^(nguonc|stp|clbpx):/.test(String(meta.id))).map((meta) => this.normalizeMeta(meta, type));
   }
 
   async searchType(query, type) {
@@ -93,6 +94,7 @@ class K20Provider extends BaseProvider {
       const results = await Promise.allSettled(
         this.catalogIds(type).map((catalogId) => this.fetchCatalog(type, catalogId, { search: query }))
       );
+      if (!results.some((result) => result.status === 'fulfilled')) throw new Error('K20_UPSTREAM_UNAVAILABLE');
       return this.mergeItems(results);
     })) || [];
   }
@@ -130,6 +132,7 @@ class K20Provider extends BaseProvider {
     const results = await Promise.allSettled(
       this.catalogIds(type).map((catalogId) => this.fetchCatalog(type, catalogId, extra))
     );
+    if (!results.some((result) => result.status === 'fulfilled')) throw new Error('K20_UPSTREAM_UNAVAILABLE');
     return this.mergeItems(results).map((item) => this.toMeta(item));
   }
 
