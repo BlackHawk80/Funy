@@ -55,7 +55,8 @@ class K20Provider extends BaseProvider {
       poster: meta.poster,
       background: meta.background || meta.poster,
       description: meta.description || '',
-      releaseInfo: meta.releaseInfo
+      releaseInfo: meta.releaseInfo,
+      imdbId: meta.imdb_id || meta.imdbId || meta.imdb?.id
     };
   }
 
@@ -71,7 +72,8 @@ class K20Provider extends BaseProvider {
       releaseInfo: item.releaseInfo || (item.year ? String(item.year) : undefined),
       updatedAt: item.updatedAt,
       released: item.released,
-      year: item.year || undefined
+      year: item.year || undefined,
+      imdb_id: item.imdbId || undefined
     };
   }
 
