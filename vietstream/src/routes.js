@@ -217,13 +217,14 @@ async function catalogSend(req, res) {
   if (process.env.DEBUG) console.log('[catalog]', providerId, kind, JSON.stringify(extra));
   const key = `cat:${providerId}:${kind}:${type}:${extra.search || ''}|${extra.genre || ''}|${extra.skip || 0}`;
   let metas, stale = false;
-  if (providerId === 'kkphim') {
+  if (providerId === 'kkphim' || providerId === 'k20') {
     try {
       ({ metas, stale } = await cachedCatalog(key, () => p.listCatalog(kind, extra)));
     } catch (error) {
-      console.warn('[catalog] KKPhim upstream unavailable:', kind);
+      console.warn(`[catalog] ${providerId} upstream unavailable:`, kind, error.message);
+      const sourceName = providerId === 'k20' ? 'K20' : 'KKPhim';
       return res.status(503).set({ 'Cache-Control': 'no-store', 'Retry-After': '15' })
-        .json({ error: 'KKPhim tạm thời không phản hồi. Vui lòng thử lại.', cacheMaxAge: 0 });
+        .json({ error: `${sourceName} tạm thời không phản hồi. Vui lòng thử lại.`, cacheMaxAge: 0 });
     }
   } else {
     metas = await cached(key, 10 * 60 * 1000, () => p.listCatalog(kind, extra));
