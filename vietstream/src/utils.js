@@ -229,7 +229,7 @@ function needsCinemeta(meta) {
 async function cinemetaFallback(target, type) {
   const imdbId = target.imdb_id || target.imdbId;
   if (!/^tt\d+$/.test(String(imdbId || ''))) return null;
-  const data = await getJson(`${CONFIG.cinemetaUrl}/meta/${type}/${imdbId}.json`, { timeout: 5000 });
+  const data = await getJson(`${CONFIG.cinemetaUrl}/meta/${type}/${imdbId}.json`, { timeout: 3000 });
   const m = data && data.meta;
   if (!m) return null;
   return {
@@ -288,7 +288,7 @@ async function enrichCatalog(provider, type, items, budgetMs = 9000) {
       clearTimeout(timer);
       if (meta) apply(target, meta);
       // If provider detail is sparse, fill only missing fields from Cinemeta using the IMDb ID.
-      if (needsCinemeta(target) && (target.imdb_id || target.imdbId)) {
+      if (needsCinemeta(target) && (target.imdb_id || target.imdbId) && Date.now() < deadline - 250) {
         const fallback = await cinemetaFallback(target, type).catch(() => null);
         if (fallback) apply(target, fallback, true);
       }
