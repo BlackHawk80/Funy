@@ -98,3 +98,54 @@ test('full metadata sanitizes names and rating without inventing release dates',
  assert.equal(m.imdbRating,'8.2');assert.equal(m.runtime,'120 phút');assert.equal(m.releaseInfo,'2024');assert.equal(m.released,undefined);
  assert.equal(p.buildMeta({slug:'none',imdbRating:99}).imdbRating,undefined);
 });
+
+
+test('rich catalog fills missing metadata from Cinemeta by IMDb ID', async () => {
+  const { enrichCatalog } = require('../src/utils');
+  const originalFetch = global.fetch;
+  let requested = '';
+  global.fetch = async (url) => {
+    requested = String(url);
+    return {
+      ok: true,
+      json: async () => ({
+        meta: {
+          description: 'A complete plot summary.',
+          genres: ['Drama', 'History'],
+          runtime: '120 min',
+          country: ['Vietnam'],
+          imdbRating: '7.8',
+          cast: ['Actor A'],
+          director: ['Director B'],
+          releaseInfo: '2024',
+          released: '2024-03-01'
+        }
+      })
+    };
+  };
+  const provider = {
+    id: 'cinemeta-test',
+    prefix: 'ct_',
+    detail: async () => null,
+    buildMeta: () => null
+  };
+  try {
+    const result = await enrichCatalog(provider, 'movie', [{
+      id: 'ct_title',
+      name: 'Title',
+      type: 'movie',
+      imdbId: 'tt1234567',
+      poster: 'https://image.example/poster.jpg'
+    }]);
+    const meta = result.metas[0];
+    assert.match(requested, /\/meta\/movie\/tt1234567\.json$/);
+    assert.equal(meta.description, 'A complete plot summary.');
+    assert.deepEqual(meta.genres, ['Drama', 'History']);
+    assert.equal(meta.runtime, '120 min');
+    assert.equal(meta.country, 'Vietnam');
+    assert.equal(meta.imdbRating, '7.8');
+    assert.equal(meta.poster, 'https://image.example/poster.jpg');
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
