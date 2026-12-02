@@ -132,3 +132,22 @@ test('K20 cannot substitute another season or episode',()=>{
  const p=new K20Provider(cfg);const d={type:'series',nativeVideos:[{id:'one',season:1,episode:1,title:'1'}]};
  assert.equal(p.pickNativeVideo(d,2,1),null);assert.equal(p.pickNativeVideo(d,1,2),null);
 });
+
+
+test('K20 catalog reports upstream failures instead of converting them to empty results', async () => {
+  const provider = new K20Provider(cfg);
+  provider.request = async () => null;
+  await assert.rejects(
+    () => provider.fetchCatalog('movie', 'vsmov-movie'),
+    /K20_UPSTREAM_UNAVAILABLE/
+  );
+});
+
+test('K20 merged catalog reports failure when every upstream catalog fails', async () => {
+  const provider = new K20Provider(cfg);
+  provider.fetchCatalog = async () => { throw new Error('K20_UPSTREAM_UNAVAILABLE'); };
+  await assert.rejects(
+    () => provider.listCatalog('movie'),
+    /K20_UPSTREAM_UNAVAILABLE/
+  );
+});
