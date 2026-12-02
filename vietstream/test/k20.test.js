@@ -151,3 +151,21 @@ test('K20 merged catalog reports failure when every upstream catalog fails', asy
     /K20_UPSTREAM_UNAVAILABLE/
   );
 });
+
+
+test('K20 preserves catalog IMDb IDs for rich metadata lookup', async () => {
+  const provider = new K20Provider(cfg);
+  provider.request = async () => ({
+    metas: [{
+      id: 'vsmov:sample',
+      type: 'movie',
+      name: 'Sample',
+      imdb_id: 'tt7654321',
+      poster: 'https://image.example/poster.jpg'
+    }]
+  });
+  const rows = await provider.fetchCatalog('movie', 'vsmov-movie');
+  assert.equal(rows[0].imdbId, 'tt7654321');
+  const meta = provider.toMeta(rows[0]);
+  assert.equal(meta.imdb_id, 'tt7654321');
+});
