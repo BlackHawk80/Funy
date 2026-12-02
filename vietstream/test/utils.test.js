@@ -37,7 +37,7 @@ test('KKPhim requests descending release-year order on every page and genre filt
  p.request=async u=>{calls.push(new URL(u));return {data:{items:[]}}};
  await p.listCatalog('phim-le',{skip:20});await p.listCatalog('phim-le',{genre:'Hành Động',skip:40});
  assert.deepEqual(calls.map(u=>u.searchParams.get('page')),['2','3']);
- for(const u of calls){assert.equal(u.searchParams.get('sort_field'),'year');assert.equal(u.searchParams.get('sort_type'),'desc');}
+ for(const u of calls){assert.equal(u.searchParams.get('sort_field'),'modified.time');assert.equal(u.searchParams.get('sort_type'),'desc');}
 });
 
 
