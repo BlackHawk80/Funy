@@ -1,0 +1,31 @@
+name: VietStream tests
+
+on:
+  push:
+    paths:
+      - "vietstream/**"
+      - ".github/workflows/vietstream-tests.yml"
+  pull_request:
+    paths:
+      - "vietstream/**"
+      - ".github/workflows/vietstream-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vietstream
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: vietstream/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run test suite
+        run: npm test
