@@ -38,3 +38,10 @@ test('KKPhim retries transient failure and rejects invalid payload', async () =>
   p.request = async () => ({ status: true, data: {} });
   await assert.rejects(p.listCatalog('viet-nam'), /UNAVAILABLE/);
 });
+
+test('package version matches the public addon manifest version', () => {
+  const pkg = require('../package.json');
+  const { CONFIG } = require('../src/config');
+  assert.equal(pkg.version, CONFIG.manifest.version);
+  assert.equal(pkg.version, '1.4.4');
+});
